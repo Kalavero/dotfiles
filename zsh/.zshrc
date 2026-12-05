@@ -79,16 +79,20 @@ setopt interactivecomments
 
 # NVM (lazy-loaded on first use to keep shell startup fast)
 export NVM_DIR="$HOME/.nvm"
-_nvm_lazy_load() {
-  unset -f nvm node npm npx pnpm
+# The helper name must not start with "_": tools that snapshot shell functions
+# (e.g. Claude Code) skip underscore-prefixed ones as completion functions, which
+# would leave the wrappers below calling a missing helper.
+# The wrappers use `command` so they can never recurse into themselves.
+nvm_lazy_load() {
+  unset -f nvm node npm npx pnpm nvm_lazy_load
   [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
   [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 }
-nvm() { _nvm_lazy_load; nvm "$@"; }
-node() { _nvm_lazy_load; node "$@"; }
-npm() { _nvm_lazy_load; npm "$@"; }
-npx() { _nvm_lazy_load; npx "$@"; }
-pnpm() { _nvm_lazy_load; pnpm "$@"; }
+nvm() { nvm_lazy_load; nvm "$@"; }
+node() { nvm_lazy_load; command node "$@"; }
+npm() { nvm_lazy_load; command npm "$@"; }
+npx() { nvm_lazy_load; command npx "$@"; }
+pnpm() { nvm_lazy_load; command pnpm "$@"; }
 
 # bun completions
 export BUN_INSTALL="$HOME/.bun"
